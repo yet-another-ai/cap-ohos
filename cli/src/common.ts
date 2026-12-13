@@ -225,10 +225,10 @@ export async function runTask<T>(title: string, fn: () => Promise<T>): Promise<T
 
 export async function getCapacitorPackage(config: Config, name: string): Promise<PackageJson | null> {
   const candidates =
-    name === 'harmony'
-      ? ['@yet-another-ai/capacitor-harmony', '@capacitor/harmony']
+    name === 'ohos'
+      ? ['@yet-another-ai/cap-ohos', '@capacitor/ohos']
       : name === 'cli'
-        ? ['@yet-another-ai/capacitor-cli', '@capacitor/cli']
+        ? ['@yet-another-ai/cap-cli', '@capacitor/cli']
         : [`@capacitor/${name}`];
 
   for (const pkgName of candidates) {
@@ -245,7 +245,7 @@ export async function requireCapacitorPackage(config: Config, name: string): Pro
   const pkg = await getCapacitorPackage(config, name);
 
   if (!pkg) {
-    const displayPkg = name === 'harmony' ? '@yet-another-ai/capacitor-harmony' : `@capacitor/${name}`;
+    const displayPkg = name === 'ohos' ? '@yet-another-ai/cap-ohos' : `@capacitor/${name}`;
     fatal(
       `Unable to find node_modules/${displayPkg}.\n` +
         `Are you sure ${c.strong(displayPkg)} is installed?`,
@@ -272,8 +272,8 @@ function getPlatformDirectory(config: Config, platform: string): string | null {
       return config.android.platformDirAbs;
     case 'ios':
       return config.ios.platformDirAbs;
-    case 'harmony':
-      return config.harmony.platformDirAbs;
+    case 'ohos':
+      return config.ohos.platformDirAbs;
     case 'web':
       return config.web.platformDirAbs;
   }
@@ -320,7 +320,7 @@ export async function selectPlatforms(config: Config, selectedPlatformName?: str
 }
 
 export async function getKnownPlatforms(): Promise<string[]> {
-  return ['web', 'android', 'ios', 'harmony'];
+  return ['web', 'android', 'ios', 'ohos'];
 }
 
 export async function isValidPlatform(platform: string): Promise<boolean> {
@@ -471,8 +471,8 @@ export async function getAddedPlatforms(config: Config): Promise<string[]> {
     platforms.push(config.ios.name);
   }
 
-  if (await getProjectPlatformDirectory(config, config.harmony.name)) {
-    platforms.push(config.harmony.name);
+  if (await getProjectPlatformDirectory(config, config.ohos.name)) {
+    platforms.push(config.ohos.name);
   }
 
   platforms.push(config.web.name);

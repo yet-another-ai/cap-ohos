@@ -21,8 +21,8 @@ import {
 import type { CheckFunction } from '../common';
 import type { Config } from '../definitions';
 import { fatal, isFatal } from '../errors';
-import { addHarmony } from '../harmony/add';
-import { checkHarmonyPackage, editProjectSettingsHarmony } from '../harmony/common';
+import { addOhos } from '../ohos/add';
+import { checkOhosPackage, editProjectSettingsOhos } from '../ohos/common';
 import { addIOS } from '../ios/add';
 import { editProjectSettingsIOS, checkIOSPackage, getCommonChecks } from '../ios/common';
 import { logger, logSuccess, output } from '../log';
@@ -117,8 +117,8 @@ async function getAddChecks(config: Config, platformName: string): Promise<Check
     return [() => checkIOSPackage(config), ...(await getCommonChecks(config))];
   } else if (platformName === config.android.name) {
     return [() => checkAndroidPackage(config)];
-  } else if (platformName === config.harmony.name) {
-    return [() => checkHarmonyPackage(config)];
+  } else if (platformName === config.ohos.name) {
+    return [() => checkOhosPackage(config)];
   } else if (platformName === config.web.name) {
     return [];
   } else {
@@ -132,8 +132,8 @@ async function doAdd(config: Config, platformName: string): Promise<void> {
       await addIOS(config);
     } else if (platformName === config.android.name) {
       await addAndroid(config);
-    } else if (platformName === config.harmony.name) {
-      await addHarmony(config);
+    } else if (platformName === config.ohos.name) {
+      await addOhos(config);
     }
   });
 }
@@ -143,8 +143,8 @@ async function editPlatforms(config: Config, platformName: string) {
     await editProjectSettingsIOS(config);
   } else if (platformName === config.android.name) {
     await editProjectSettingsAndroid(config);
-  } else if (platformName === config.harmony.name) {
-    await editProjectSettingsHarmony(config);
+  } else if (platformName === config.ohos.name) {
+    await editProjectSettingsOhos(config);
   }
 }
 

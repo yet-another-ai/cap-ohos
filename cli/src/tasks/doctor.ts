@@ -4,7 +4,7 @@ import { doctorAndroid } from '../android/doctor';
 import c from '../colors';
 import { selectPlatforms } from '../common';
 import type { Config } from '../definitions';
-import { doctorHarmony } from '../harmony/doctor';
+import { doctorOhos } from '../ohos/doctor';
 import { doctorIOS } from '../ios/doctor';
 import { output } from '../log';
 import { emoji as _e } from '../util/emoji';
@@ -53,11 +53,11 @@ export async function doctorCore(config: Config): Promise<void> {
 async function printInstalledPackages(config: Config) {
   const packageNames = [
     '@capacitor/cli',
-    '@yet-another-ai/capacitor-cli',
+    '@yet-another-ai/cap-cli',
     '@capacitor/core',
     '@capacitor/android',
     '@capacitor/ios',
-    '@yet-another-ai/capacitor-harmony',
+    '@yet-another-ai/cap-ohos',
   ];
   await Promise.all(
     packageNames.map(async (packageName) => {
@@ -80,8 +80,8 @@ export async function doctor(config: Config, platformName: string): Promise<void
     await doctorIOS(config);
   } else if (platformName === config.android.name) {
     await doctorAndroid(config);
-  } else if (platformName === config.harmony.name) {
-    await doctorHarmony(config);
+  } else if (platformName === config.ohos.name) {
+    await doctorOhos(config);
   } else if (platformName === config.web.name) {
     return Promise.resolve();
   } else {

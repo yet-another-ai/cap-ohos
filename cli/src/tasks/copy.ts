@@ -139,13 +139,13 @@ export async function copy(config: Config, platformName: string, inline = false)
       const cordovaPlugins = await getCordovaPlugins(config, platformName);
       await handleCordovaPluginsJS(cordovaPlugins, config, platformName);
       await writeCordovaAndroidManifest(cordovaPlugins, config, platformName);
-    } else if (platformName === config.harmony.name) {
+    } else if (platformName === config.ohos.name) {
       if (usesFederatedCapacitor) {
-        await copyFederatedWebDirs(config, config.harmony.webDirAbs);
+        await copyFederatedWebDirs(config, config.ohos.webDirAbs);
       } else {
-        await copyWebDir(config, config.harmony.webDirAbs, config.app.webDirAbs);
+        await copyWebDir(config, config.ohos.webDirAbs, config.app.webDirAbs);
       }
-      await copyCapacitorConfig(config, config.harmony.rawfileDirAbs);
+      await copyCapacitorConfig(config, config.ohos.rawfileDirAbs);
     } else if (platformName === config.web.name) {
       if (usesFederatedCapacitor) {
         logger.info('FederatedCapacitor Plugin installed, skipping web bundling...');
@@ -169,7 +169,7 @@ async function copyCapacitorConfig(config: Config, nativeAbsDir: string) {
   await runTask(`Creating ${c.strong(nativeConfigFile)} in ${nativeRelDir}`, async () => {
     delete (config.app.extConfig.android as any)?.buildOptions;
     delete (config.app.extConfig.ios as any)?.buildOptions;
-    delete (config.app.extConfig.harmony as any)?.buildOptions;
+    delete (config.app.extConfig.ohos as any)?.buildOptions;
     await writeJSON(nativeConfigFilePath, config.app.extConfig, {
       spaces: '\t',
     });

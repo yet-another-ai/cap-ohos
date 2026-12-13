@@ -21,7 +21,7 @@ export interface PluginManifest {
   readonly android?: {
     readonly src?: string;
   };
-  readonly harmony?: {
+  readonly ohos?: {
     readonly src?: string;
     readonly plugins?: ReadonlyArray<{
       readonly name: string;
@@ -48,7 +48,7 @@ export interface Plugin {
     type: PluginType;
     path: string;
   };
-  harmony?: {
+  ohos?: {
     type: PluginType;
     path: string;
   };
@@ -62,8 +62,8 @@ export function getIncludedPluginPackages(config: Config, platform: string): rea
       return extConfig.android?.includePlugins ?? extConfig.includePlugins;
     case 'ios':
       return extConfig.ios?.includePlugins ?? extConfig.includePlugins;
-    case 'harmony':
-      return extConfig.harmony?.includePlugins ?? extConfig.includePlugins;
+    case 'ohos':
+      return extConfig.ohos?.includePlugins ?? extConfig.includePlugins;
   }
 }
 
@@ -188,8 +188,8 @@ export function getPluginType(p: Plugin, platform: string): PluginType {
       return p.ios?.type ?? PluginType.Core;
     case 'android':
       return p.android?.type ?? PluginType.Core;
-    case 'harmony':
-      return p.harmony?.type ?? PluginType.Core;
+    case 'ohos':
+      return p.ohos?.type ?? PluginType.Core;
   }
 
   return PluginType.Core;

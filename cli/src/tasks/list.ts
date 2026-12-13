@@ -3,7 +3,7 @@ import c from '../colors';
 import { selectPlatforms } from '../common';
 import type { Config } from '../definitions';
 import { isFatal } from '../errors';
-import { getHarmonyPlugins } from '../harmony/common';
+import { getOhosPlugins } from '../ohos/common';
 import { getIOSPlugins } from '../ios/common';
 import { logger } from '../log';
 import { PluginType, getPluginType, getPlugins, printPlugins } from '../plugin';
@@ -30,8 +30,8 @@ export async function list(config: Config, platform: string): Promise<void> {
     plugins = await getIOSPlugins(allPlugins);
   } else if (platform === config.android.name) {
     plugins = await getAndroidPlugins(allPlugins);
-  } else if (platform === config.harmony.name) {
-    plugins = await getHarmonyPlugins(allPlugins);
+  } else if (platform === config.ohos.name) {
+    plugins = await getOhosPlugins(allPlugins);
   } else if (platform === config.web.name) {
     logger.info(`Listing plugins for ${c.input(platform)} is not possible.`);
     return;

@@ -518,7 +518,7 @@ export interface CapacitorConfig {
     };
   };
 
-  harmony?: {
+  ohos?: {
     path?: string;
     scheme?: string;
     overrideUserAgent?: string;
@@ -638,6 +638,7 @@ export interface CapacitorConfig {
      * @default https
      */
     androidScheme?: string;
+    ohosScheme?: string;
 
     /**
      * Load an external URL in the Web View.

@@ -37,8 +37,8 @@ export async function inlineSourceMaps(config: Config, platformName: string): Pr
     buildDir = await config.android.webDirAbs;
   }
 
-  if (platformName == config.harmony.name) {
-    buildDir = config.harmony.webDirAbs;
+  if (platformName == config.ohos.name) {
+    buildDir = config.ohos.webDirAbs;
   }
 
   if (buildDir) {

@@ -13,7 +13,7 @@ import {
 import type { CheckFunction } from '../common';
 import type { Config } from '../definitions';
 import { fatal, isFatal } from '../errors';
-import { updateHarmony } from '../harmony/update';
+import { updateOhos } from '../ohos/update';
 import { checkBundler, checkCocoaPods, getCommonChecks } from '../ios/common';
 import { updateIOS } from '../ios/update';
 import { logger } from '../log';
@@ -53,7 +53,7 @@ export async function addUpdateChecks(config: Config, platforms: string[]): Prom
       checks = await getCommonChecks(config);
     } else if (platformName === config.android.name) {
       continue;
-    } else if (platformName === config.harmony.name) {
+    } else if (platformName === config.ohos.name) {
       continue;
     } else if (platformName === config.web.name) {
       continue;
@@ -77,7 +77,7 @@ export function updateChecks(config: Config, platforms: string[]): CheckFunction
       checks.push(() => checkBundler(config) || checkCocoaPods(config));
     } else if (platformName === config.android.name) {
       continue;
-    } else if (platformName === config.harmony.name) {
+    } else if (platformName === config.ohos.name) {
       continue;
     } else if (platformName === config.web.name) {
       continue;
@@ -96,8 +96,8 @@ export async function update(config: Config, platformName: string, deployment: b
       await updateIOS(config, deployment);
     } else if (platformName === config.android.name) {
       await updateAndroid(config);
-    } else if (platformName === config.harmony.name) {
-      await updateHarmony(config);
+    } else if (platformName === config.ohos.name) {
+      await updateOhos(config);
     }
 
     await runHooks(config, platformName, config.app.rootDir, 'capacitor:update:after');

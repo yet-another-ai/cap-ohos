@@ -13,7 +13,7 @@ import {
 import { getCordovaPlugins, writeCordovaAndroidManifest } from '../cordova';
 import type { Config } from '../definitions';
 import { fatal, isFatal } from '../errors';
-import { getHarmonyTargets, runHarmony } from '../harmony/run';
+import { getOhosTargets, runOhos } from '../ohos/run';
 import { runIOS } from '../ios/run';
 import { logger, output } from '../log';
 import type { Plugin } from '../plugin';
@@ -73,10 +73,10 @@ export async function runCommand(
 
     if (options.list) {
       const targets =
-        platformName === config.harmony.name ? await getHarmonyTargets() : await getPlatformTargets(platformName);
+        platformName === config.ohos.name ? await getOhosTargets() : await getPlatformTargets(platformName);
       const outputTargets = targets.map((t) => ({
         name: getPlatformTargetName(t),
-        api: `${t.platform === 'ios' ? 'iOS' : t.platform === 'harmony' ? 'HarmonyOS' : 'API'} ${t.sdkVersion}`,
+        api: `${t.platform === 'ios' ? 'iOS' : t.platform === 'ohos' ? 'OHOS' : 'API'} ${t.sdkVersion}`,
         id: t.id ?? '?',
       }));
 
@@ -145,8 +145,8 @@ export async function run(config: Config, platformName: string, options: RunComm
     await runIOS(config, options);
   } else if (platformName === config.android.name) {
     await runAndroid(config, options);
-  } else if (platformName === config.harmony.name) {
-    await runHarmony(config, options);
+  } else if (platformName === config.ohos.name) {
+    await runOhos(config, options);
   } else if (platformName === config.web.name) {
     return;
   } else {
@@ -156,7 +156,7 @@ export async function run(config: Config, platformName: string, options: RunComm
 
 function createRunnablePlatformFilter(config: Config): (platform: string) => boolean {
   return (platform) =>
-    platform === config.ios.name || platform === config.android.name || platform === config.harmony.name;
+    platform === config.ios.name || platform === config.android.name || platform === config.ohos.name;
 }
 
 async function sleepForever(): Promise<never> {

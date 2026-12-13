@@ -3,7 +3,7 @@ import { selectPlatforms, promptForPlatform } from '../common';
 import type { Config } from '../definitions';
 import { XcodeExportMethod } from '../definitions';
 import { fatal, isFatal } from '../errors';
-import { buildHarmony } from '../harmony/build';
+import { buildOhos } from '../ohos/build';
 import { buildiOS } from '../ios/build';
 
 export interface BuildCommandOptions {
@@ -72,8 +72,8 @@ export async function build(config: Config, platformName: string, buildOptions: 
     await buildiOS(config, buildOptions);
   } else if (platformName === config.android.name) {
     await buildAndroid(config, buildOptions);
-  } else if (platformName === config.harmony.name) {
-    await buildHarmony(config, buildOptions);
+  } else if (platformName === config.ohos.name) {
+    await buildOhos(config, buildOptions);
   } else if (platformName === config.web.name) {
     throw `Platform "${platformName}" is not available in the build command.`;
   } else {
@@ -83,5 +83,5 @@ export async function build(config: Config, platformName: string, buildOptions: 
 
 function createBuildablePlatformFilter(config: Config): (platform: string) => boolean {
   return (platform) =>
-    platform === config.ios.name || platform === config.android.name || platform === config.harmony.name;
+    platform === config.ios.name || platform === config.android.name || platform === config.ohos.name;
 }

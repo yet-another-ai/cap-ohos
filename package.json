@@ -1,15 +1,15 @@
 {
-  "name": "cap-harmony-monorepo",
+  "name": "cap-ohos-monorepo",
   "version": "9.1.1",
   "private": true,
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yet-another-ai/cap-harmony.git"
+    "url": "https://github.com/yet-another-ai/cap-ohos.git"
   },
   "scripts": {
-    "build": "pnpm --filter @yet-another-ai/capacitor-cli build",
-    "test": "pnpm --filter @yet-another-ai/capacitor-cli test"
+    "build": "pnpm --filter @yet-another-ai/cap-cli build",
+    "test": "pnpm --filter @yet-another-ai/cap-cli test"
   },
   "devDependencies": {
     "tar": "^7.5.3"

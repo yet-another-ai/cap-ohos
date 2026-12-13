@@ -10,7 +10,7 @@ import type {
   CLIConfig,
   Config,
   ExternalConfig,
-  HarmonyConfig,
+  OhosConfig,
   IOSConfig,
   WebConfig,
   XcodeExportMethod,
@@ -60,7 +60,7 @@ export async function loadConfig(): Promise<Config> {
   const config: Config = {
     android: await loadAndroidConfig(appRootDir, conf.extConfig, cli),
     ios: await loadIOSConfig(appRootDir, conf.extConfig),
-    harmony: await loadHarmonyConfig(appRootDir, conf.extConfig, cli),
+    ohos: await loadOhosConfig(appRootDir, conf.extConfig, cli),
     web: await loadWebConfig(appRootDir, webDir),
     cli,
     app: {
@@ -193,7 +193,7 @@ async function loadCLIConfig(rootDir: string): Promise<CLIConfig> {
   const iosCordovaPluginsTemplateArchive = 'capacitor-cordova-ios-plugins.tar.gz';
   const androidPlatformTemplateArchive = 'android-template.tar.gz';
   const androidCordovaPluginsTemplateArchive = 'capacitor-cordova-android-plugins.tar.gz';
-  const harmonyPlatformTemplateArchive = 'harmony-template.tar.gz';
+  const ohosPlatformTemplateArchive = 'ohos-template.tar.gz';
 
   return {
     rootDir,
@@ -212,9 +212,9 @@ async function loadCLIConfig(rootDir: string): Promise<CLIConfig> {
         cordovaPluginsTemplateArchive: androidCordovaPluginsTemplateArchive,
         cordovaPluginsTemplateArchiveAbs: resolve(assetsDirAbs, androidCordovaPluginsTemplateArchive),
       },
-      harmony: {
-        platformTemplateArchive: harmonyPlatformTemplateArchive,
-        platformTemplateArchiveAbs: resolve(assetsDirAbs, harmonyPlatformTemplateArchive),
+      ohos: {
+        platformTemplateArchive: ohosPlatformTemplateArchive,
+        platformTemplateArchiveAbs: resolve(assetsDirAbs, ohosPlatformTemplateArchive),
       },
     },
     package: await readJSON(resolve(rootDir, 'package.json')),
@@ -328,13 +328,13 @@ async function loadIOSConfig(rootDir: string, extConfig: ExternalConfig): Promis
   };
 }
 
-async function loadHarmonyConfig(
+async function loadOhosConfig(
   rootDir: string,
   extConfig: ExternalConfig,
   cliConfig: CLIConfig,
-): Promise<HarmonyConfig> {
-  const name = 'harmony';
-  const platformDir = extConfig.harmony?.path ?? 'harmony';
+): Promise<OhosConfig> {
+  const name = 'ohos';
+  const platformDir = extConfig.ohos?.path ?? 'ohos';
   const platformDirAbs = resolve(rootDir, platformDir);
   const entryDir = 'entry';
   const entryDirAbs = resolve(platformDirAbs, entryDir);
@@ -367,9 +367,9 @@ async function loadHarmonyConfig(
     webDirAbs,
     generatedPluginsPathAbs,
     buildOptions: {
-      buildMode: extConfig.harmony?.buildOptions?.buildMode,
-      product: extConfig.harmony?.buildOptions?.product,
-      releaseType: extConfig.harmony?.buildOptions?.releaseType,
+      buildMode: extConfig.ohos?.buildOptions?.buildMode,
+      product: extConfig.ohos?.buildOptions?.product,
+      releaseType: extConfig.ohos?.buildOptions?.releaseType,
     },
   };
 }

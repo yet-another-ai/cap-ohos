@@ -23,8 +23,8 @@ class CapLiveReload {
         ? config.ios.nativeTargetDirAbs
         : platformName == config.android.name
           ? config.android.assetsDirAbs
-          : platformName == config.harmony.name
-            ? config.harmony.rawfileDirAbs
+          : platformName == config.ohos.name
+            ? config.ohos.rawfileDirAbs
             : null;
     if (platformAbsPath == null) throw new Error('Platform not found.');
     const capConfigPath = join(platformAbsPath, 'capacitor.config.json');

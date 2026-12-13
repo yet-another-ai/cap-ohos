@@ -1,0 +1,9 @@
+{
+  "name": "@yet-another-ai/cap-ohos",
+  "version": "9.1.1",
+  "description": "Capacitor native runtime HAR for HarmonyOS NEXT",
+  "main": "Index.ets",
+  "author": "Yet Another AI",
+  "license": "MIT",
+  "dependencies": {}
+}

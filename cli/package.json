@@ -1,13 +1,13 @@
 {
-  "name": "@yet-another-ai/capacitor-cli",
+  "name": "@yet-another-ai/cap-cli",
   "version": "9.1.1",
-  "description": "Capacitor CLI fork with first-class HarmonyOS NEXT (harmony) support",
+  "description": "Capacitor CLI fork with first-class HarmonyOS NEXT (ohos) support",
   "homepage": "https://capacitorjs.com",
   "author": "Ionic Team <hi@ionic.io> (https://ionic.io)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yet-another-ai/cap-harmony.git",
+    "url": "https://github.com/yet-another-ai/cap-ohos.git",
     "directory": "cli"
   },
   "bugs": {

@@ -31,7 +31,7 @@ execute(async () => {
     'android-template',
     'ios-pods-template',
     'ios-spm-template',
-    'harmony-template',
+    'ohos-template',
     'capacitor-cordova-android-plugins',
     'capacitor-cordova-ios-plugins',
   ];

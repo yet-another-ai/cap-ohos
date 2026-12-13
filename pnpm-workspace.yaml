@@ -1,6 +1,6 @@
 packages:
   - cli
-  - harmony
+  - ohos
 
 allowBuilds:
   esbuild: true

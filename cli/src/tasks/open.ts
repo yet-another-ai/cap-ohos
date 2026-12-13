@@ -10,7 +10,7 @@ import {
 } from '../common';
 import type { Config } from '../definitions';
 import { fatal, isFatal } from '../errors';
-import { openHarmony } from '../harmony/open';
+import { openOhos } from '../ohos/open';
 import { openIOS } from '../ios/open';
 import { logger } from '../log';
 
@@ -48,7 +48,7 @@ export async function openCommand(config: Config, selectedPlatformName: string):
 
 function createOpenablePlatformFilter(config: Config): (platform: string) => boolean {
   return (platform) =>
-    platform === config.ios.name || platform === config.android.name || platform === config.harmony.name;
+    platform === config.ios.name || platform === config.android.name || platform === config.ohos.name;
 }
 
 export async function open(config: Config, platformName: string): Promise<void> {
@@ -58,8 +58,8 @@ export async function open(config: Config, platformName: string): Promise<void> 
     });
   } else if (platformName === config.android.name) {
     return openAndroid(config);
-  } else if (platformName === config.harmony.name) {
-    return openHarmony(config);
+  } else if (platformName === config.ohos.name) {
+    return openOhos(config);
   } else if (platformName === config.web.name) {
     return Promise.resolve();
   } else {

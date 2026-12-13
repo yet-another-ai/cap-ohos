@@ -49,7 +49,7 @@ export interface CLIConfig {
   readonly assets: {
     readonly ios: PlatformAssetsConfig;
     readonly android: PlatformAssetsConfig;
-    readonly harmony: Pick<PlatformAssetsConfig, 'platformTemplateArchive' | 'platformTemplateArchiveAbs'>;
+    readonly ohos: Pick<PlatformAssetsConfig, 'platformTemplateArchive' | 'platformTemplateArchiveAbs'>;
   };
   readonly package: PackageJson;
   readonly os: OS;
@@ -142,7 +142,7 @@ export interface IOSConfig extends PlatformConfig {
   };
 }
 
-export interface HarmonyConfig extends PlatformConfig {
+export interface OhosConfig extends PlatformConfig {
   readonly minVersion: string;
   readonly studioPath: Promise<string>;
   readonly entryDir: string;
@@ -164,7 +164,7 @@ export type WebConfig = PlatformConfig;
 export interface Config {
   readonly android: AndroidConfig;
   readonly ios: IOSConfig;
-  readonly harmony: HarmonyConfig;
+  readonly ohos: OhosConfig;
   readonly web: WebConfig;
   readonly cli: CLIConfig;
   readonly app: AppConfig;
