@@ -25,6 +25,11 @@ export class BridgeUIAbility extends UIAbility {
 
   override onWindowStageCreate(windowStage: window.WindowStage): void {
     windowStage.getMainWindow().then((mainWin) => {
+      try {
+        mainWin.enableLandscapeMultiWindow();
+      } catch {
+        // Ignore on device types where enableLandscapeMultiWindow is unnecessary.
+      }
       this.bridge?.onWindowStageReady(windowStage, mainWin);
     }).catch(() => {});
 
