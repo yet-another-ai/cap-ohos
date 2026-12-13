@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Capacitor HarmonyOS NEXT entry module",
+  "main": "",
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@yet-another-ai/capacitor-harmony": "file:../../node_modules/@yet-another-ai/capacitor-harmony"
+  }
+}

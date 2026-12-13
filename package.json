@@ -1,0 +1,17 @@
+{
+  "name": "cap-harmony-monorepo",
+  "version": "9.1.1",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yet-another-ai/cap-harmony.git"
+  },
+  "scripts": {
+    "build": "pnpm --filter @yet-another-ai/capacitor-cli build",
+    "test": "pnpm --filter @yet-another-ai/capacitor-cli test"
+  },
+  "devDependencies": {
+    "tar": "^7.5.3"
+  }
+}

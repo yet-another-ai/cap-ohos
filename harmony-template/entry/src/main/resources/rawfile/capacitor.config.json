@@ -1,0 +1,5 @@
+{
+  "appId": "com.getcapacitor.myapp",
+  "appName": "My Capacitor App",
+  "webDir": "dist"
+}
