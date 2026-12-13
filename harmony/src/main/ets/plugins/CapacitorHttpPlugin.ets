@@ -43,6 +43,7 @@ export class CapacitorHttpPlugin extends CapacitorPlugin {
     const reqMethod = this.toHttpMethod(verb);
     client.request(url, {
       method: reqMethod,
+      customMethod: verb === 'PATCH' ? 'PATCH' : undefined,
       header: headerRecord,
       extraData: extraData,
       expectDataType: http.HttpDataType.STRING,

@@ -3,9 +3,11 @@ import { PluginHeader } from './JSObject';
 export function buildStartupBridgeScript(
   serverUrl: string,
   headers: Array<PluginHeader>,
+  httpEnabled: boolean = false,
 ): string {
   const headersJson = JSON.stringify(headers);
   const serverUrlJson = JSON.stringify(serverUrl);
+  const httpEnabledJson = httpEnabled ? 'true' : 'false';
 
   return `(function(win) {
   if (win.__capacitorHarmonyInitialized) return;
@@ -157,5 +159,80 @@ export function buildStartupBridgeScript(
   };
 
   win.Capacitor = cap;
+
+  if (${httpEnabledJson} && typeof win.fetch === 'function') {
+    var nativeFetch = win.fetch.bind(win);
+    var copyHeaders = function(target, source) {
+      if (!source) return;
+      if (typeof win.Headers !== 'undefined' && source instanceof win.Headers) {
+        source.forEach(function(value, key) { target[key] = value; });
+      } else if (Array.isArray(source)) {
+        source.forEach(function(pair) {
+          if (pair && pair.length >= 2) target[String(pair[0])] = String(pair[1]);
+        });
+      } else if (typeof source === 'object') {
+        Object.keys(source).forEach(function(key) {
+          if (source[key] !== undefined && source[key] !== null) {
+            target[key] = String(source[key]);
+          }
+        });
+      }
+    };
+
+    win.fetch = async function(input, init) {
+      var reqUrl = '';
+      var isReqObj = typeof win.Request !== 'undefined' && input instanceof win.Request;
+      if (typeof input === 'string') reqUrl = input;
+      else if (typeof win.URL !== 'undefined' && input instanceof win.URL) reqUrl = input.toString();
+      else if (isReqObj) reqUrl = input.url;
+      else if (input && typeof input.url === 'string') reqUrl = input.url;
+
+      var localBase = cap.getServerUrl();
+      var isHttp = reqUrl.indexOf('http://') === 0 || reqUrl.indexOf('https://') === 0;
+      var isLocal = localBase && (reqUrl === localBase || reqUrl.indexOf(localBase + '/') === 0);
+      if (!isHttp || isLocal) {
+        return nativeFetch(input, init);
+      }
+
+      var method = ((init && init.method) || (isReqObj && input.method) || 'GET').toUpperCase();
+      var reqHeaders = {};
+      if (isReqObj) copyHeaders(reqHeaders, input.headers);
+      if (init && init.headers) copyHeaders(reqHeaders, init.headers);
+
+      var data = undefined;
+      if (method !== 'GET' && method !== 'HEAD') {
+        if (init && init.body !== undefined && init.body !== null) {
+          if (typeof init.body === 'string') data = init.body;
+          else if (typeof win.URLSearchParams !== 'undefined' && init.body instanceof win.URLSearchParams) data = init.body.toString();
+          else data = String(init.body);
+        } else if (isReqObj) {
+          try {
+            var txt = await input.clone().text();
+            if (txt && txt.length > 0) data = txt;
+          } catch (_e) {}
+        }
+      }
+
+      var res = await cap.nativePromise('CapacitorHttp', 'request', {
+        url: reqUrl,
+        method: method,
+        headers: reqHeaders,
+        data: data
+      });
+
+      var cleanHeaders = {};
+      if (res && res.headers && typeof res.headers === 'object') {
+        Object.keys(res.headers).forEach(function(k) {
+          var hv = res.headers[k];
+          if (Array.isArray(hv)) cleanHeaders[k] = hv.join(', ');
+          else if (hv !== undefined && hv !== null) cleanHeaders[k] = String(hv);
+        });
+      }
+      var status = (res && typeof res.status === 'number') ? res.status : 200;
+      var noBody = status === 204 || status === 205 || status === 304 || method === 'HEAD';
+      var body = noBody ? null : (res && res.data !== undefined && res.data !== null ? String(res.data) : '');
+      return new win.Response(body, { status: status, headers: cleanHeaders });
+    };
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : window);`;
 }

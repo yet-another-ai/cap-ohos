@@ -139,7 +139,7 @@ export class CapBridge implements BridgeHost {
     this.plugins.forEach((plugin: CapacitorPlugin) => {
       headers.push(plugin.buildPluginHeader());
     });
-    return buildStartupBridgeScript(this.getServerUrl(), headers);
+    return buildStartupBridgeScript(this.getServerUrl(), headers, this.config.httpEnabled);
   }
 
   markWebViewAttached(): void {
