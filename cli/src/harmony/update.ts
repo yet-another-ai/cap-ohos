@@ -1,5 +1,5 @@
 import Debug from 'debug';
-import { mkdirp, pathExists, readFile, writeFile } from 'fs-extra';
+import { mkdirp, pathExists, readFile, realpath, writeFile } from 'fs-extra';
 import { dirname, extname, join, relative, resolve } from 'path';
 
 import c from '../colors';
@@ -135,6 +135,61 @@ export function renderGeneratedPluginsEts(
   return lines.join('\n');
 }
 
+async function readHarModuleName(harDirAbs: string, fallback: string): Promise<string> {
+  const modPath = join(harDirAbs, 'src', 'main', 'module.json5');
+  if (await pathExists(modPath)) {
+    try {
+      const parsed = JSON.parse(await readFile(modPath, 'utf-8')) as { module?: { name?: string } };
+      if (parsed.module?.name) {
+        return parsed.module.name;
+      }
+    } catch {
+      const raw = await readFile(modPath, 'utf-8');
+      const m = /"name"\s*:\s*"([^"]+)"/.exec(raw);
+      if (m?.[1]) {
+        return m[1];
+      }
+    }
+  }
+  return fallback.replace(/[^A-Za-z0-9_]/g, '_');
+}
+
+async function updateProjectBuildProfileModules(
+  platformDirAbs: string,
+  harModules: ReadonlyArray<{ name: string; dirAbs: string }>,
+): Promise<void> {
+  const profilePath = join(platformDirAbs, 'build-profile.json5');
+  if (!(await pathExists(profilePath))) {
+    return;
+  }
+  const raw = await readFile(profilePath, 'utf-8');
+  let profile: Record<string, any>;
+  try {
+    profile = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  const existingModules: Array<Record<string, any>> = Array.isArray(profile.modules) ? profile.modules : [];
+  const entryMod = existingModules.find((m) => m && m.name === 'entry') ?? {
+    name: 'entry',
+    srcPath: './entry',
+    targets: [{ name: 'default', applyToProducts: ['default'] }],
+  };
+  const nextModules: Array<Record<string, any>> = [entryMod];
+  const seenNames = new Set<string>(['entry']);
+  for (const har of harModules) {
+    if (seenNames.has(har.name)) continue;
+    seenNames.add(har.name);
+    const rel = convertToUnixPath(relative(platformDirAbs, har.dirAbs));
+    nextModules.push({
+      name: har.name,
+      srcPath: rel.startsWith('.') ? rel : `./${rel}`,
+    });
+  }
+  profile.modules = nextModules;
+  await writeFile(profilePath, `${JSON.stringify(profile, null, 2)}\n`, 'utf-8');
+}
+
 async function installOhpmPlugins(config: Config, capacitorPlugins: Plugin[]): Promise<void> {
   const runtime = resolveHarmonyRuntimeDir(config.app.rootDir);
   if (!runtime) {
@@ -144,18 +199,30 @@ async function installOhpmPlugins(config: Config, capacitorPlugins: Plugin[]): P
     );
   }
 
+  const platformDirAbs = config.harmony.platformDirAbs;
   const entryDirAbs = config.harmony.entryDirAbs;
+  const runtimeDirReal = await realpath(runtime.dir);
   const entryOhPkgPath = join(entryDirAbs, 'oh-package.json5');
 
   const dependencies: Record<string, string> = {};
+  const harModules: Array<{ name: string; dirAbs: string }> = [];
+
   const runtimeOhPkgName = await readHarmonyOhPackageName(runtime.dir, runtime.pkgName);
+  const runtimeModName = await readHarModuleName(runtime.dir, 'capacitor_harmony');
   dependencies[runtimeOhPkgName] = `file:${convertToUnixPath(relative(entryDirAbs, runtime.dir))}`;
+  harModules.push({ name: runtimeModName, dirAbs: runtime.dir });
 
   for (const plugin of capacitorPlugins) {
     if (!plugin.harmony) continue;
-    const pluginHarmonyAbs = resolve(plugin.rootPath, plugin.harmony.path);
-    const ohPkgName = await readHarmonyOhPackageName(pluginHarmonyAbs, plugin.id);
-    dependencies[ohPkgName] = `file:${convertToUnixPath(relative(entryDirAbs, pluginHarmonyAbs))}`;
+    const pluginHarmonyCandidate = resolve(plugin.rootPath, plugin.harmony.path);
+    const pluginHarmonyReal = await realpath(pluginHarmonyCandidate);
+    const targetDir = pluginHarmonyReal.includes(`${join('node_modules', '.pnpm')}`)
+      ? pluginHarmonyCandidate
+      : pluginHarmonyReal;
+    const ohPkgName = await readHarmonyOhPackageName(targetDir, plugin.id);
+    const harModName = await readHarModuleName(targetDir, plugin.id);
+    dependencies[ohPkgName] = `file:${convertToUnixPath(relative(entryDirAbs, targetDir))}`;
+    harModules.push({ name: harModName, dirAbs: targetDir });
   }
 
   const entryOhPackage = {
@@ -169,18 +236,19 @@ async function installOhpmPlugins(config: Config, capacitorPlugins: Plugin[]): P
   };
   await writeFile(entryOhPkgPath, `${JSON.stringify(entryOhPackage, null, 2)}\n`, 'utf-8');
 
-  const rootOhPkgPath = join(config.harmony.platformDirAbs, 'oh-package.json5');
-  const rootRuntimeFileSpec = `file:${convertToUnixPath(relative(config.harmony.platformDirAbs, runtime.dir))}`;
+  const rootOhPkgPath = join(platformDirAbs, 'oh-package.json5');
   const rootOhPackage = {
     modelVersion: '5.0.0',
     description: 'Capacitor HarmonyOS NEXT project',
     dependencies: {},
     devDependencies: {},
     overrides: {
-      [runtimeOhPkgName]: rootRuntimeFileSpec,
+      [runtimeOhPkgName]: `file:${convertToUnixPath(runtimeDirReal)}`,
     },
   };
   await writeFile(rootOhPkgPath, `${JSON.stringify(rootOhPackage, null, 2)}\n`, 'utf-8');
+
+  await updateProjectBuildProfileModules(platformDirAbs, harModules);
 
   const pluginClasses = await discoverHarmonyPluginClasses(capacitorPlugins);
   const generatedEts = renderGeneratedPluginsEts(runtimeOhPkgName, pluginClasses);
