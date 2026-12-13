@@ -1,9 +1,21 @@
 import { window } from '@kit.ArkUI';
+import { deviceInfo } from '@kit.BasicServicesKit';
 import { CapacitorPlugin } from '../CapacitorPlugin';
 import { PluginCall } from '../PluginCall';
 
 export class SystemBarsPlugin extends CapacitorPlugin {
+  private isDesktop2in1(): boolean {
+    try {
+      return deviceInfo.deviceType === '2in1';
+    } catch {
+      return false;
+    }
+  }
+
   override handleWindowStageReady(_windowStage: window.WindowStage, mainWindow: window.Window): void {
+    if (this.isDesktop2in1()) {
+      return;
+    }
     this.applyWindowLayoutForStatus(mainWindow);
     this.syncSafeAreaInsets(mainWindow);
     mainWindow.on('avoidAreaChange', () => {
@@ -90,6 +102,10 @@ export class SystemBarsPlugin extends CapacitorPlugin {
   }
 
   override invoke(methodName: string, call: PluginCall): void {
+    if (this.isDesktop2in1()) {
+      call.resolve();
+      return;
+    }
     const win = this.host?.getMainWindow() ?? null;
     if (!win) {
       call.resolve();
