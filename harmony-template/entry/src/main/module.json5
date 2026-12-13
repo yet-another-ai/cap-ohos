@@ -28,7 +28,6 @@
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
         "orientation": "auto_rotation_restricted",
-        "preferMultiWindowOrientation": "landscape_auto",
         "supportWindowMode": [
           "fullscreen",
           "split",
@@ -66,7 +65,6 @@
         "exported": false,
         "launchType": "multiton",
         "orientation": "auto_rotation_restricted",
-        "preferMultiWindowOrientation": "landscape_auto",
         "supportWindowMode": [
           "fullscreen",
           "split",
