@@ -178,6 +178,15 @@ export class CapBridge implements BridgeHost {
     this.plugins.forEach((plugin: CapacitorPlugin) => {
       plugin.handleOnNewWant(want);
     });
+    if (want.uri && want.uri.length > 0) {
+      activeBridges.forEach((otherBridge: CapBridge) => {
+        if (otherBridge !== this) {
+          otherBridge.plugins.forEach((plugin: CapacitorPlugin) => {
+            plugin.handleOnNewWant(want);
+          });
+        }
+      });
+    }
   }
 
   onForeground(): void {

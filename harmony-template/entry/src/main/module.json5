@@ -27,6 +27,11 @@
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
+        "supportWindowMode": [
+          "fullscreen",
+          "split",
+          "floating"
+        ],
         "skills": [
           {
             "entities": [
@@ -57,7 +62,12 @@
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
         "exported": false,
-        "launchType": "multiton"
+        "launchType": "multiton",
+        "supportWindowMode": [
+          "fullscreen",
+          "split",
+          "floating"
+        ]
       }
     ]
   }

@@ -4,11 +4,32 @@ import { PluginCall } from '../PluginCall';
 
 export class SystemBarsPlugin extends CapacitorPlugin {
   override handleWindowStageReady(_windowStage: window.WindowStage, mainWindow: window.Window): void {
-    mainWindow.setWindowLayoutFullScreen(true).catch(() => {});
+    this.applyWindowLayoutForStatus(mainWindow);
     this.syncSafeAreaInsets(mainWindow);
     mainWindow.on('avoidAreaChange', () => {
       this.syncSafeAreaInsets(mainWindow);
     });
+    try {
+      mainWindow.on('windowStatusChange', () => {
+        this.applyWindowLayoutForStatus(mainWindow);
+        this.syncSafeAreaInsets(mainWindow);
+      });
+    } catch {
+      // Ignore on devices without windowStatusChange support.
+    }
+  }
+
+  private applyWindowLayoutForStatus(mainWindow: window.Window): void {
+    let isFreeform = false;
+    try {
+      const status = mainWindow.getWindowStatus();
+      isFreeform =
+        status === window.WindowStatusType.FLOATING ||
+        status === window.WindowStatusType.MAXIMIZE;
+    } catch {
+      isFreeform = false;
+    }
+    mainWindow.setWindowLayoutFullScreen(!isFreeform).catch(() => {});
   }
 
   syncSafeAreaInsets(mainWindow: window.Window): void {
@@ -17,10 +38,35 @@ export class SystemBarsPlugin extends CapacitorPlugin {
       return;
     }
     try {
+      let isFreeform = false;
+      try {
+        const status = mainWindow.getWindowStatus();
+        isFreeform =
+          status === window.WindowStatusType.FLOATING ||
+          status === window.WindowStatusType.MAXIMIZE;
+      } catch {
+        isFreeform = false;
+      }
+      if (isFreeform) {
+        const zeroVars =
+          `document.documentElement.style.setProperty('--safe-area-inset-top','0px');` +
+          `document.documentElement.style.setProperty('--safe-area-inset-bottom','0px');` +
+          `document.documentElement.style.setProperty('--safe-area-inset-left','0px');` +
+          `document.documentElement.style.setProperty('--safe-area-inset-right','0px');`;
+        host.triggerWindowJSEvent('capacitorSafeAreaChanged', zeroVars);
+        return;
+      }
       const sysArea = mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
       const navArea = mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
       const cutout = mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
-      const topPx = Math.max(sysArea.topRect.height, cutout.topRect.height);
+      let floatTopPx = 0;
+      try {
+        const floatNav = mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_FLOAT_NAVIGATION);
+        floatTopPx = floatNav.topRect.height;
+      } catch {
+        floatTopPx = 0;
+      }
+      const topPx = Math.max(sysArea.topRect.height, cutout.topRect.height, floatTopPx);
       const bottomPx = Math.max(sysArea.bottomRect.height, navArea.bottomRect.height, cutout.bottomRect.height);
       const leftPx = Math.max(sysArea.leftRect.width, cutout.leftRect.width);
       const rightPx = Math.max(sysArea.rightRect.width, cutout.rightRect.width);
