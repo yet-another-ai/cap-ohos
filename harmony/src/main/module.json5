@@ -3,7 +3,7 @@
     "name": "capacitor_harmony",
     "type": "har",
     "deviceTypes": [
-      "default",
+      "phone",
       "tablet",
       "2in1"
     ]
